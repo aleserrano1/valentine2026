@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be My Valentine?</title>
+
+  <style>
+    :root{
+      --bg: #ffd6e7;
+      --card: rgba(255, 255, 255, 0.72);
+      --text: #5a2a3a;
+      --yes: #ff4d7d;
+      --yes-hover: #ff2f68;
+      --no: rgba(255, 255, 255, 0.85);
+      --no-border: rgba(90, 42, 58, 0.18);
+      --shadow: 0 18px 50px rgba(90, 42, 58, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 20% 10%, #ffe5f0 0%, var(--bg) 55%, #ffc7dd 100%);
+      overflow: hidden;
+      color: var(--text);
+    }
+
+    /* Floating hearts layer */
+    .hearts{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .heart{
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: var(--x);
+      bottom: -40px;
+      opacity: 0.75;
+      transform: rotate(45deg);
+      animation: floatUp var(--dur) linear infinite;
+      filter: blur(0.2px);
+    }
+
+    .heart::before,
+    .heart::after{
+      content:"";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: var(--c, rgba(255, 77, 125, 0.55));
+      border-radius: 50%;
+    }
+
+    .heart::before{ left: -9px; top: 0; }
+    .heart::after { left: 0; top: -9px; }
+
+    .heart{
+      background: var(--c, rgba(255, 77, 125, 0.55));
+      border-radius: 4px;
+    }
+
+    @keyframes floatUp{
+      0%{
+        transform: translateY(0) rotate(45deg) scale(var(--s, 1));
+        opacity: 0;
+      }
+      10%{ opacity: 0.75; }
+      90%{ opacity: 0.75; }
+      100%{
+        transform: translateY(-120vh) rotate(45deg) scale(var(--s, 1));
+        opacity: 0;
+      }
+    }
+
+    /* Center card */
+    .wrap{
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card{
+      width: min(560px, 92vw);
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.55);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 34px 28px 28px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Cute "letter" vibe */
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.65), rgba(255,255,255,0.1));
+      pointer-events:none;
+      z-index:0;
+    }
+
+    .card > *{ position: relative; z-index: 1; }
+
+    h1{
+      margin: 0 0 18px;
+      font-family: "Comic Sans MS", "Trebuchet MS", "Segoe Print", system-ui, sans-serif;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      font-size: clamp(26px, 4vw, 38px);
+    }
+
+    .sub{
+      margin: 0 0 22px;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .btn-row{
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 18px;
+      position: relative;
+      height: 54px; /* keeps layout stable when No moves */
+    }
+
+    button{
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 26px;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      box-shadow: 0 10px 18px rgba(90, 42, 58, 0.14);
+      user-select: none;
+    }
+
+    .yes{
+      background: var(--yes);
+      color: white;
+    }
+    .yes:hover{
+      background: var(--yes-hover);
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 26px rgba(255, 77, 125, 0.32);
+    }
+    .yes:active{ transform: translateY(0) scale(0.99); }
+
+    /* No button "escapes" on hover (pure CSS) */
+    .no{
+      background: var(--no);
+      color: var(--text);
+      border: 1px solid var(--no-border);
+      position: relative;
+    }
+    .no:hover{
+      transform: translate(var(--dx, 140px), var(--dy, -30px)) rotate(-6deg);
+      box-shadow: 0 18px 34px rgba(90, 42, 58, 0.18);
+    }
+
+    /* Different escape directions depending on viewport size */
+    @media (max-width: 520px){
+      .no:hover{
+        transform: translate(var(--dx, 90px), var(--dy, -36px)) rotate(-6deg);
+      }
+    }
+
+    /* Small footer hint */
+    .hint{
+      margin-top: 16px;
+      font-size: 12px;
+      opacity: 0.7;
+      font-family: "Segoe Print", system-ui, sans-serif;
+    }
+
+    /* Accessibility: reduce motion */
+    @media (prefers-reduced-motion: reduce){
+      .heart{ animation: none; opacity: 0.25; }
+      button{ transition: none; }
+      .no:hover{ transform: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Floating hearts -->
+  <div class="hearts" aria-hidden="true">
+    <!-- You can add/remove hearts by duplicating a span line -->
+    <span class="heart" style="--x: 6%;  --dur: 10s; --s: 0.9; --c: rgba(255,77,125,0.35)"></span>
+    <span class="heart" style="--x: 14%; --dur: 14s; --s: 1.1; --c: rgba(255,105,180,0.35)"></span>
+    <span class="heart" style="--x: 22%; --dur: 12s; --s: 0.8; --c: rgba(255,77,125,0.28)"></span>
+    <span class="heart" style="--x: 30%; --dur: 16s; --s: 1.2; --c: rgba(255,120,160,0.32)"></span>
+    <span class="heart" style="--x: 38%; --dur: 11s; --s: 0.95;--c: rgba(255,77,125,0.30)"></span>
+    <span class="heart" style="--x: 46%; --dur: 15s; --s: 1.25;--c: rgba(255,105,180,0.30)"></span>
+    <span class="heart" style="--x: 54%; --dur: 13s; --s: 0.85;--c: rgba(255,77,125,0.26)"></span>
+    <span class="heart" style="--x: 62%; --dur: 17s; --s: 1.15;--c: rgba(255,120,160,0.30)"></span>
+    <span class="heart" style="--x: 70%; --dur: 12.5s;--s: 0.9; --c: rgba(255,77,125,0.30)"></span>
+    <span class="heart" style="--x: 78%; --dur: 18s; --s: 1.3; --c: rgba(255,105,180,0.28)"></span>
+    <span class="heart" style="--x: 86%; --dur: 11.5s;--s: 0.8; --c: rgba(255,77,125,0.25)"></span>
+    <span class="heart" style="--x: 94%; --dur: 15.5s;--s: 1.1; --c: rgba(255,120,160,0.28)"></span>
+  </div>
+
+  <!-- Main content -->
+  <main class="wrap">
+    <section class="card" role="dialog" aria-label="Valentine question">
+      <h1>Will you be my Valentine Nery?</h1>
+      <p class="sub">💌 Uhhm... please say yes!</p>
+
+      <div class="btn-row">
+        <a href="yes.html"><button class="yes" type="button">Yes</button></a>
+        <!-- The CSS variables below control where the No button runs to -->
+        <button class="no" type="button" style="--dx: 160px; --dy: -20px;">No</button>
+      </div>
+
+      <div class="hint">Just in case you wanted to say "No" 😐</div>
+    </section>
+  </main>
+</body>
+</html>
